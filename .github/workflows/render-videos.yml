@@ -8,15 +8,6 @@ on:
         required: false
         default: false
         type: boolean
-  push:
-    branches:
-      - main
-      - arena/89d333db-arena3
-    paths:
-      - "remotion-chat/src/*-story.json"
-      - "remotion-chat/src/Root.jsx"
-      - "public/audio/*/master.wav"
-      - ".github/workflows/render-videos.yml"
 
 permissions:
   contents: write

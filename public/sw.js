@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'mesaj-shell-v2';
-const ASSET_CACHE = 'mesaj-assets-v2';
+const SHELL_CACHE = 'mesaj-shell-v3';
+const ASSET_CACHE = 'mesaj-assets-v3';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

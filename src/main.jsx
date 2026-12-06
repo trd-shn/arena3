@@ -13,6 +13,7 @@ import WALLPAPERS from '../remotion-chat/src/wallpapers.json';
 import WALLPAPER_CATALOG from '../remotion-chat/src/wallpapers.catalog.json';
 import {PLATFORMS, getSkin} from '../remotion-chat/src/skins.js';
 import {EXPORT_QUALITIES, checkMp4Support, downloadMp4File, fileNameFor, getBrowserStorageMb, purgeRenderTempFiles, renderStoryMp4, shareMp4File, toFileSystemWritable, supportsFolderPicker, supportsNativeShare} from './exportVideo.js';
+import {discardRenderJob, inspectRenderJob, pruneOldRenderJobs, purgeAllRenderJobs, renderStoryMp4Resumable, setJobAutoResume} from './resumableRender.js';
 import './styles.css';
 
 const STORIES = {
@@ -87,69 +88,92 @@ function formatMb(bytes) {
 }
 
 function ExportPanel({storyKey, story, look, onBeforeRender}) {
-  const defLook = storyDefaultLook(story);
-  const isCustomLook = look.platform !== defLook.platform
-    || look.theme !== defLook.theme
-    || look.wallpaper !== defLook.wallpaper
-    || (look.wallpaperDim ?? null) !== (defLook.wallpaperDim ?? null);
-  const lookKey = `${look.platform}|${look.theme}|${look.wallpaper}|${look.wallpaperDim ?? ''}`;
-  const [renderedLookKey, setRenderedLookKey] = useState(null);
+  const lookKey = `${look.platform}|${look.theme}|${look.wallpaper}|${look.wallpaperDim ?? ''}|${look.wallpaperVeil ?? ''}`;
   const [mp4Support, setMp4Support] = useState(null);
-  const [quality, setQuality] = useState('540p');
-  const [phase, setPhase] = useState('idle'); // idle | rendering | ready | error
+  const [quality, setQualityState] = useState(() => {
+    try {
+      const q = localStorage.getItem('mesaj-quality');
+      return EXPORT_QUALITIES.some(x => x.id === q) ? q : '720p';
+    } catch { return '720p'; }
+  });
+  const setQuality = q => { setQualityState(q); try { localStorage.setItem('mesaj-quality', q); } catch {} };
+  const [phase, setPhase] = useState('idle'); // idle | rendering | finalizing | ready | error
+  const [stage, setStage] = useState('rendering');
   const [progress, setProgress] = useState(0);
+  const [chunkInfo, setChunkInfo] = useState({chunk: 0, totalChunks: 0});
+  const [jobInfo, setJobInfo] = useState({jobKey: null, doneCount: 0, totalChunks: 0, opfs: true});
   const [blob, setBlob] = useState(null);
   const [message, setMessage] = useState('');
   const [savedNote, setSavedNote] = useState('');
-  const [readyState, setReadyState] = useState('checking'); // checking | loading | available | missing
-  const [readyBlob, setReadyBlob] = useState(null);
   const [storageMb, setStorageMb] = useState(null);
   const abortRef = useRef(null);
+  const wakeLockRef = useRef(null);
+  const jobKeyRef = useRef(null);
+  const startRenderRef = useRef(null);
+  const autoStartedRef = useRef(null);
   const filename = fileNameFor(storyKey, story);
   const canPickFolder = useMemo(() => supportsFolderPicker(), []);
   const canShare = useMemo(() => supportsNativeShare(), []);
-  const scale = EXPORT_QUALITIES.find(q => q.id === quality)?.scale ?? 0.75;
+  const scale = EXPORT_QUALITIES.find(q => q.id === quality)?.scale ?? 1;
+  const isBusy = phase === 'rendering' || phase === 'finalizing';
 
   const refreshStorage = async () => setStorageMb(await getBrowserStorageMb());
 
-  useEffect(() => {
-    abortRef.current?.abort();
-    purgeRenderTempFiles().then(refreshStorage);
-    setPhase('idle'); setProgress(0); setBlob(null); setMessage(''); setSavedNote('');
-    setReadyBlob(null); setReadyState('checking');
-    const ctrl = new AbortController();
-    const url = `${import.meta.env.BASE_URL}videos/${filename}`;
-    (async () => {
-      try {
-        const head = await fetch(url, {method: 'HEAD', signal: ctrl.signal, cache: 'no-store'});
-        if (!head.ok) { setReadyState('missing'); return; }
-        setReadyState('loading');
-        const res = await fetch(url, {signal: ctrl.signal});
-        if (!res.ok) { setReadyState('missing'); return; }
-        const b = await res.blob();
-        if (!ctrl.signal.aborted) { setReadyBlob(b); setReadyState('available'); }
-      } catch (err) {
-        if (!ctrl.signal.aborted) setReadyState('missing');
+  const acquireWakeLock = async () => {
+    try {
+      if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+        wakeLockRef.current = await navigator.wakeLock.request('screen');
       }
-    })();
-    return () => ctrl.abort();
-  }, [storyKey, filename]);
-
-  useEffect(() => () => abortRef.current?.abort(), []);
-
-  useEffect(() => {
-    if (renderedLookKey !== null && renderedLookKey !== lookKey) {
-      setBlob(null); setPhase('idle'); setProgress(0); setRenderedLookKey(null);
-      purgeRenderTempFiles().then(refreshStorage);
-    }
-  }, [lookKey, renderedLookKey]);
+    } catch { /* best effort */ }
+  };
+  const releaseWakeLock = () => {
+    try { wakeLockRef.current?.release(); } catch { /* ignore */ }
+    wakeLockRef.current = null;
+  };
 
   useEffect(() => {
-    if (!isCustomLook) { setMp4Support(null); return; }
+    const onVis = () => { if (isBusy) acquireWakeLock(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [isBusy]);
+
+  useEffect(() => {
     let alive = true;
-    checkMp4Support({scale}).then(s => { if (alive) setMp4Support(s); }).catch(() => {});
+    const prevJob = jobKeyRef.current;
+    abortRef.current?.abort();
+    releaseWakeLock();
+    if (prevJob) setJobAutoResume(prevJob, false).catch(() => {});
+    setPhase('idle'); setProgress(0); setBlob(null); setMessage('');
+    setChunkInfo({chunk: 0, totalChunks: 0});
+    (async () => {
+      await purgeRenderTempFiles();
+      const [info, sup] = await Promise.all([
+        inspectRenderJob({storyKey, story, look, scale, filename}).catch(() => null),
+        checkMp4Support({scale}).catch(() => ({canRender: false, reason: 'MP4 desteği kontrol edilemedi.'})),
+      ]);
+      if (!alive) return;
+      setMp4Support(sup);
+      if (info) {
+        jobKeyRef.current = info.jobKey;
+        setJobInfo(info);
+        setChunkInfo({chunk: info.doneCount, totalChunks: info.totalChunks});
+        pruneOldRenderJobs([info.jobKey]).then(refreshStorage);
+        if (info.hasFinal && info.file) {
+          setBlob(info.file); setProgress(1); setPhase('ready');
+        } else if (info.autoResume && sup.canRender && autoStartedRef.current !== info.jobKey) {
+          autoStartedRef.current = info.jobKey;
+          setSavedNote(`Sayfa yenilendi — ${info.doneCount}/${info.totalChunks}. parçadan otomatik devam ediliyor.`);
+          startRenderRef.current?.(true);
+        } else if (info.doneCount > 0) {
+          setProgress((info.doneCount / info.totalChunks) * 0.94);
+        }
+      }
+      refreshStorage();
+    })();
     return () => { alive = false; };
-  }, [isCustomLook, scale, lookKey]);
+  }, [storyKey, lookKey, quality]);
+
+  useEffect(() => () => { abortRef.current?.abort(); releaseWakeLock(); }, []);
 
   function runGuarded(fn) {
     return async () => {
@@ -170,87 +194,73 @@ function ExportPanel({storyKey, story, look, onBeforeRender}) {
     setSavedNote('Seçtiğin klasöre kaydedildi ✓');
   }
 
-  const saveReady = runGuarded(async () => {
-    if (!readyBlob) return;
-    if (canPickFolder) await writeBlobWithPicker(readyBlob);
-    else if (canShare) {
-      const r = await shareMp4File(readyBlob, filename);
-      if (r === 'share') setSavedNote('Menü açıldı: iPhone’da “Dosyalara Kaydet”, Android’de “Drive” veya “Dosyalar” ile klasör seç.');
-    } else {
-      downloadMp4File(readyBlob, filename);
-      setSavedNote('İndirilenler klasörüne gönderildi ✓');
-    }
-  });
-
-  const downloadReady = runGuarded(async () => {
-    if (!readyBlob) return;
-    downloadMp4File(readyBlob, filename);
-    setSavedNote('İndirilenler klasörüne gönderildi ✓');
-  });
-
-  async function startRender(directToFolder = false) {
+  async function startRender(isAutoResume = false) {
+    if (abortRef.current && !abortRef.current.signal.aborted) return;
     onBeforeRender?.();
-    setSavedNote(''); setMessage('');
-    const support = await checkMp4Support({scale});
+    if (!isAutoResume) setSavedNote('');
+    setMessage('');
+    const support = mp4Support || await checkMp4Support({scale});
     if (!support.canRender) { setPhase('error'); setMessage(support.reason); return; }
 
-    let ctrl;
-    if (directToFolder) {
-      try {
-        // Open folder picker while user activation is fresh, before any long await.
-        const handle = await window.showSaveFilePicker({
-          suggestedName: filename,
-          types: [{description: 'MP4 Video', accept: {'video/mp4': ['.mp4']}}],
-        });
-        ctrl = new AbortController();
-        abortRef.current = ctrl;
-        setPhase('rendering'); setProgress(0);
-        const writable = await handle.createWritable();
-        try {
-          await renderStoryMp4({
-            storyKey, story, look, scale, signal: ctrl.signal, outputWritable: toFileSystemWritable(writable),
-            onProgress: ({progress: p}) => setProgress(Math.max(0, Math.min(1, p || 0))),
-          });
-        } finally {
-          try { await writable.close(); } catch { /* closed by muxer */ }
-        }
-        setPhase('idle'); setProgress(0);
-        setRenderedLookKey(lookKey);
-        setSavedNote(`Seçtiğin klasöre doğrudan yazıldı ✓ (${handle.name || filename})`);
-      } catch (err) {
-        if (err?.name === 'AbortError' && !ctrl) setPhase('idle');
-        else if (ctrl?.signal.aborted || err?.name === 'AbortError') setPhase('idle');
-        else { setPhase('error'); setMessage(err?.message || 'Dosyaya yazılamadı.'); }
-      }
-      refreshStorage();
-      return;
-    }
-
-    ctrl = new AbortController();
+    const ctrl = new AbortController();
     abortRef.current = ctrl;
-    setPhase('rendering'); setProgress(0);
+    const thisJobKey = jobKeyRef.current;
+    setPhase('rendering'); setStage('rendering');
+    if (!jobInfo.doneCount) setProgress(0);
+    await acquireWakeLock();
     try {
-      const outBlob = await renderStoryMp4({
-        storyKey, story, look, scale, signal: ctrl.signal,
-        onProgress: ({progress: p}) => setProgress(Math.max(0, Math.min(1, p || 0))),
+      const outFile = await renderStoryMp4Resumable({
+        storyKey, story, look, scale, filename, signal: ctrl.signal,
+        onStage: st => { setStage(st); setPhase(st === 'finalizing' ? 'finalizing' : 'rendering'); },
+        onProgress: (p, meta) => {
+          setProgress(Math.max(0, Math.min(1, p || 0)));
+          if (meta) setChunkInfo(meta);
+        },
       });
-      setBlob(outBlob); setRenderedLookKey(lookKey); setProgress(1); setPhase('ready');
+      if (ctrl.signal.aborted) return;
+      setBlob(outFile); setProgress(1); setPhase('ready');
+      setJobInfo(j => ({...j, doneCount: j.totalChunks}));
+      setSavedNote('MP4 hazır ✓ Sayfayı yenilesen bile tekrar üretmeden kaydedebilirsin.');
     } catch (err) {
-      if (err?.name === 'AbortError' || ctrl.signal.aborted) setPhase('idle');
-      else { setPhase('error'); setMessage(err?.message || 'MP4 oluşturulamadı. 540p kaliteyi dene.'); }
+      if (err?.name === 'AbortError' || ctrl.signal.aborted) {
+        setPhase('idle');
+        inspectRenderJob({storyKey, story, look, scale, filename}).then(info => {
+          setJobInfo(info); setChunkInfo({chunk: info.doneCount, totalChunks: info.totalChunks});
+        }).catch(() => {});
+      } else {
+        if (thisJobKey) setJobAutoResume(thisJobKey, false).catch(() => {});
+        setPhase('error');
+        setMessage(err?.message || 'MP4 oluşturulamadı. Biten parçalar kaydedildi; tekrar deneyince kaldığı yerden devam eder.');
+      }
+    } finally {
+      releaseWakeLock();
+      if (abortRef.current === ctrl) abortRef.current = null;
+      refreshStorage();
     }
-    refreshStorage();
   }
+  startRenderRef.current = startRender;
+
+  const cancelRender = runGuarded(async () => {
+    if (jobKeyRef.current) await setJobAutoResume(jobKeyRef.current, false);
+    abortRef.current?.abort();
+    setSavedNote('Duraklatıldı. Biten parçalar silinmedi; “Devam et” ile kaldığı yerden sürer.');
+  });
+
+  const restartFromZero = runGuarded(async () => {
+    if (jobKeyRef.current) await discardRenderJob(jobKeyRef.current);
+    setJobInfo(j => ({...j, doneCount: 0}));
+    setChunkInfo({chunk: 0, totalChunks: jobInfo.totalChunks});
+    setProgress(0); setBlob(null); setPhase('idle');
+    await startRender(false);
+  });
 
   const saveRendered = runGuarded(async () => {
     if (!blob) return;
     if (canPickFolder) await writeBlobWithPicker(blob);
     else if (canShare) {
       const r = await shareMp4File(blob, filename);
-      if (r === 'share') setSavedNote('Menü açıldı: “Dosyalara Kaydet” / “Drive” / “Dosyalar” ile klasör seç.');
-      setBlob(null);
-      await purgeRenderTempFiles();
-      setPhase('idle');
+      if (r === 'share') setSavedNote('Menü açıldı: “Dosyalara Kaydet” / “Drive” / “Dosyalar” ile klasör seç. MP4 burada da saklı kalıyor.');
+      else setSavedNote('Paylaşım kapatıldı; video silinmedi, istediğinde tekrar dokun.');
     } else {
       downloadMp4File(blob, filename);
       setSavedNote('İndirilenler klasörüne gönderildi ✓');
@@ -258,19 +268,26 @@ function ExportPanel({storyKey, story, look, onBeforeRender}) {
   });
 
   const clearTemp = runGuarded(async () => {
+    if (jobKeyRef.current) await setJobAutoResume(jobKeyRef.current, false);
     abortRef.current?.abort();
-    setBlob(null); setPhase('idle');
+    releaseWakeLock();
+    await purgeAllRenderJobs();
     const removed = await purgeRenderTempFiles();
+    setBlob(null); setPhase('idle'); setProgress(0);
+    setJobInfo(j => ({...j, doneCount: 0}));
+    setChunkInfo(c => ({chunk: 0, totalChunks: c.totalChunks}));
     await refreshStorage();
-    setSavedNote(`Geçici dosyalar temizlendi ✓${removed ? ` (${removed} dosya)` : ''}`);
+    setSavedNote(`Geçici dosyalar temizlendi ✓${removed ? ` (${removed} sistem dosyası)` : ''}`);
   });
 
   const platLabel = PLATFORMS.find(p => p.id === look.platform)?.label || look.platform;
   const wpLabel = WALLPAPERS.find(w => w.id === look.wallpaper)?.title || (look.wallpaper === 'default' ? 'Varsayılan arka plan' : look.wallpaper);
   const dimOut = Math.round((look.wallpaperDim ?? (look.theme === 'dark' ? 0.55 : getSkin(look.platform, look.theme).defaultDim)) * 100);
+  const veilOut = look.wallpaperVeil ?? (look.theme === 'dark' ? 'dark' : 'light');
+  const hasPartial = jobInfo.doneCount > 0 && jobInfo.doneCount < jobInfo.totalChunks;
 
   const copyLookCode = runGuarded(async () => {
-    const code = `${storyKey}: ${look.platform} | ${look.theme} | ${look.wallpaper} | ${dimOut}`;
+    const code = `${storyKey}: ${look.platform} | ${look.theme} | ${look.wallpaper} | ${veilOut} | ${dimOut}`;
     try {
       await navigator.clipboard.writeText(code);
       setSavedNote(`Ayar kodu kopyalandı ✓ Sohbete yapıştır: ${code}`);
@@ -279,102 +296,73 @@ function ExportPanel({storyKey, story, look, onBeforeRender}) {
     }
   });
 
-  const qualitySelect = (
-    <div className="export-top" style={{marginBottom: 0}}>
-      <span style={{fontSize: 10.5, color: '#53675a', fontWeight: 700}}>Kalite</span>
-      <select className="export-quality" aria-label="Video kalitesi" value={quality} disabled={phase === 'rendering'} onChange={e => setQuality(e.target.value)}>
-        {EXPORT_QUALITIES.map(q => <option key={q.id} value={q.id}>{q.label}</option>)}
-      </select>
-    </div>
-  );
-
-  const renderBody = <>
-    {phase !== 'rendering' && phase !== 'ready' && <div style={{display: 'grid', gap: 7}}>
-      {(isCustomLook && mp4Support && !mp4Support.canRender) ? (
-        <>
-          <p className="export-hint" style={{margin: 0, color: '#9a3412'}}>Bu tarayıcı MP4 kodlayamıyor. Ayar kodunu kopyalayıp sohbete yapıştır; MP4’ü seçtiğin görünümle sunucuda ~1 dk’da hazırlayayım.</p>
-          <button type="button" className="export-primary" onClick={copyLookCode}>Ayar kodunu kopyala (sunucuda MP4)</button>
-        </>
-      ) : (
-        <>
-          {canPickFolder && (
-            <button type="button" className="export-primary" onClick={() => startRender(true)}>
-              {isCustomLook ? 'Seçili görünümle klasöre yaz' : 'Klasör seç ve doğrudan diske yaz'}
-            </button>
-          )}
-          <button type="button" className={canPickFolder ? 'export-ready-btn' : 'export-primary'} style={canPickFolder ? {marginTop: 0} : undefined} onClick={() => startRender(false)}>
-            {isCustomLook ? 'Seçili görünümle MP4 oluştur' : 'Tarayıcı belleğinde oluştur'}
-          </button>
-        </>
-      )}
-    </div>}
-
-    {phase === 'rendering' && (
-      <div className="export-progress-wrap">
-        <div className="export-progress-info">
-          <span>Seçili görünümle MP4 hazırlanıyor… %{Math.round(progress * 100)}</span>
-          <button type="button" className="export-cancel" onClick={() => abortRef.current?.abort()}>İptal</button>
-        </div>
-        <div className="export-bar"><div style={{width: `${Math.max(2, progress * 100)}%`}} /></div>
-        <span className="export-hint">{canPickFolder ? 'Parçalar seçtiğin dosyaya akıyor; sekme açık kalsın.' : 'Telefonda 540p seçmek bellek kullanımını düşürür.'}</span>
-      </div>
-    )}
-
-    {phase === 'ready' && (
-      <div className="export-ready">
-        <div className="export-file-line"><span>✓ {filename}</span><span>{blob ? formatMb(blob.size) : ''}</span></div>
-        <button type="button" className="export-primary" onClick={saveRendered}>
-          {canPickFolder ? 'Seçili görünümü klasöre kaydet' : canShare ? 'Seçili görünümü kaydet / Paylaş' : 'Seçili görünümü indir'}
-        </button>
-        {!canPickFolder && <button type="button" className="export-ready-btn" style={{marginTop: 0}} onClick={() => { downloadMp4File(blob, filename); setSavedNote('İndirilenler klasörüne gönderildi ✓'); }}>İndirilenler’e indir</button>}
-      </div>
-    )}
-  </>;
-
   return <div className="export-card" aria-label="MP4 kaydet">
     <div className="export-top">
-      <span className="export-title">{isCustomLook ? `Seçili görünüm: ${platLabel} · ${look.theme === 'dark' ? 'Koyu' : 'Açık'} · ${wpLabel}` : 'MP4 kaydet · telefonu yormaz'}</span>
-      <span className="export-badge">{isCustomLook ? 'Özel' : '720p'}</span>
+      <span className="export-title">1,2× MP4 · {platLabel} · {look.theme === 'dark' ? 'Koyu' : 'Açık'}{look.wallpaper !== 'default' ? ` · ${wpLabel}` : ''}</span>
+      <span className="export-badge">Yarım kalmaz</span>
     </div>
 
-    {isCustomLook ? (
-      <div style={{marginTop: 8, display: 'grid', gap: 8}}>
-        {qualitySelect}
-        {renderBody}
-        <div style={{display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center'}}>
-          {(!mp4Support || mp4Support.canRender) && <button type="button" className="export-inline-link" onClick={copyLookCode}>Sunucuda ürettir (ayar kodu)</button>}
-          {readyState === 'available' && <button type="button" className="export-inline-link" onClick={saveReady}>Hazır WhatsApp MP4’ünü indir</button>}
-        </div>
+    <div style={{marginTop: 8, display: 'grid', gap: 8}}>
+      <div className="export-top" style={{marginBottom: 0}}>
+        <span style={{fontSize: 10.5, color: '#53675a', fontWeight: 700}}>Kalite</span>
+        <select className="export-quality" aria-label="Video kalitesi" value={quality} disabled={isBusy} onChange={e => setQuality(e.target.value)}>
+          {EXPORT_QUALITIES.map(q => <option key={q.id} value={q.id}>{q.label}</option>)}
+        </select>
       </div>
-    ) : <>
-      {readyState === 'available' && <>
-        <button type="button" className="export-primary" onClick={saveReady}>
-          {canPickFolder ? 'Klasör seçerek kaydet' : canShare ? 'Klasöre kaydet / Paylaş' : 'Hazır MP4’ü indir'}
-        </button>
-        <div className="export-file-line" style={{marginTop: 7}}>
-          <span>✓ Hazır MP4 ({formatMb(readyBlob.size)})</span>
-          <button type="button" className="export-inline-link" onClick={downloadReady}>İndirilenler’e indir</button>
-        </div>
-        <p className="export-hint">
-          {canPickFolder
-            ? 'Açılan pencereden istediğin klasörü seç; dosya doğrudan oraya yazılır.'
-            : canShare
-              ? 'Buton telefonun paylaşım menüsünü açar: iPhone’da “Dosyalara Kaydet”, Android’de “Drive” veya “Dosyalar → Kaydet” ile klasörü sen seçersin.'
-              : 'Bu tarayıcı klasör menüsünü desteklemiyor; sayfayı Chrome veya Safari’de aç.'}
-        </p>
-      </>}
-      {readyState === 'loading' && <p className="export-hint">Hazır MP4 yükleniyor…</p>}
-      {(readyState === 'checking' || readyState === 'missing') && (
-        <p className="export-hint">Hazır MP4 kontrol ediliyor{readyState === 'missing' ? ': bu video için aşağıdan oluşturabilirsin' : '…'}</p>
+
+      {!isBusy && phase !== 'ready' && (
+        mp4Support && !mp4Support.canRender ? (
+          <>
+            <p className="export-hint" style={{margin: 0, color: '#9a3412'}}>{mp4Support.reason} Ayar kodunu kopyalayıp sohbete yapıştırabilirsin.</p>
+            <button type="button" className="export-primary" onClick={copyLookCode}>Ayar kodunu kopyala</button>
+          </>
+        ) : (
+          <>
+            <button type="button" className="export-primary" onClick={() => startRender(false)}>
+              {hasPartial ? `Devam et (${jobInfo.doneCount}/${jobInfo.totalChunks} parça hazır)` : phase === 'error' ? 'Kaldığı yerden tekrar dene' : 'Hızlı MP4 oluştur (1,2×)'}
+            </button>
+            <p className="export-hint" style={{margin: 0}}>
+              {hasPartial
+                ? `${jobInfo.doneCount} parça telefonda hazır. Sayfayı yenilesen de sıfırdan başlamaz.`
+                : '8 sn’lik parçalar halinde kaydeder; sayfa yenilense bile kaldığı yerden devam eder.'}
+            </p>
+            {(hasPartial || phase === 'error') && jobInfo.opfs && (
+              <button type="button" className="export-inline-link" style={{justifySelf: 'start'}} onClick={restartFromZero}>Baştan başla</button>
+            )}
+          </>
+        )
       )}
-      <details className="export-advanced">
-        <summary>Tarayıcıda yeniden MP4 oluştur (gelişmiş)</summary>
-        <div className="export-advanced-body" style={{display: 'grid', gap: 8}}>
-          {qualitySelect}
-          {renderBody}
+
+      {isBusy && (
+        <div className="export-progress-wrap">
+          <div className="export-progress-info">
+            <span>
+              {stage === 'finalizing'
+                ? `Ses ekleniyor ve birleştiriliyor… %${Math.round(progress * 100)}`
+                : `Parça ${Math.min(chunkInfo.chunk + 1, chunkInfo.totalChunks || 1)}/${chunkInfo.totalChunks || '…'} · %${Math.round(progress * 100)}`}
+            </span>
+            <button type="button" className="export-cancel" onClick={cancelRender}>Duraklat</button>
+          </div>
+          <div className="export-bar"><div style={{width: `${Math.max(2, progress * 100)}%`}} /></div>
+          <span className="export-hint">
+            {stage === 'finalizing'
+              ? 'Video kareleri hazır; ses tek seferde ekleniyor (birkaç saniye).'
+              : 'Her biten parça telefona yazılır. Sayfa yenilenirse otomatik devam eder.'}
+          </span>
         </div>
-      </details>
-    </>}
+      )}
+
+      {phase === 'ready' && (
+        <div className="export-ready">
+          <div className="export-file-line"><span>✓ {filename}</span><span>{blob ? formatMb(blob.size) : ''}</span></div>
+          <button type="button" className="export-primary" onClick={saveRendered}>
+            {canPickFolder ? 'Klasör seçerek kaydet' : canShare ? 'Klasöre kaydet / Paylaş' : 'MP4’ü indir'}
+          </button>
+          {!canPickFolder && <button type="button" className="export-ready-btn" style={{marginTop: 0}} onClick={() => { downloadMp4File(blob, filename); setSavedNote('İndirilenler klasörüne gönderildi ✓'); }}>İndirilenler’e indir</button>}
+          <button type="button" className="export-inline-link" style={{justifySelf: 'start', marginTop: 4}} onClick={restartFromZero}>Aynı ayarla yeniden üret</button>
+        </div>
+      )}
+    </div>
 
     {message && <p className="export-error" role="alert">{message}</p>}
     {savedNote && <p className="export-saved">{savedNote}</p>}
@@ -396,6 +384,7 @@ function storyDefaultLook(story) {
     theme: story.theme || 'light',
     wallpaper: story.wallpaper || 'default',
     wallpaperDim: typeof story.wallpaperDim === 'number' ? story.wallpaperDim : null,
+    wallpaperVeil: story.wallpaperVeil || null,
   };
 }
 
@@ -414,6 +403,7 @@ function readUrlLook(storyKey, story) {
     theme: p.get('theme') === 'dark' ? 'dark' : (p.get('theme') === 'light' ? 'light' : def.theme),
     wallpaper: p.get('wp') || def.wallpaper,
     wallpaperDim: Number.isFinite(dim) ? Math.max(0, Math.min(80, dim)) / 100 : def.wallpaperDim,
+    wallpaperVeil: p.get('veil') === 'dark' ? 'dark' : (p.get('veil') === 'light' ? 'light' : def.wallpaperVeil),
   };
 }
 
@@ -423,6 +413,7 @@ function LookSettings({storyKey, story, look, onChange, onReset}) {
   const skin = getSkin(look.platform, look.theme);
   const shown = WALLPAPERS.filter(w => cat === 'all' || w.cat === cat);
   const dimPct = Math.round((look.wallpaperDim ?? (look.theme === 'dark' ? 0.55 : skin.defaultDim)) * 100);
+  const veil = look.wallpaperVeil ?? (look.theme === 'dark' ? 'dark' : 'light');
 
   useEffect(() => setNote(''), [storyKey]);
 
@@ -433,6 +424,7 @@ function LookSettings({storyKey, story, look, onChange, onReset}) {
       theme: look.theme,
       wallpaper: look.wallpaper,
       wallpaperDim: Number((dimPct / 100).toFixed(2)),
+      wallpaperVeil: veil,
     };
     const blob = new Blob([JSON.stringify(updated, null, 2) + '\n'], {type: 'application/json'});
     downloadMp4File(blob, `${storyKey}-story.json`);
@@ -440,7 +432,7 @@ function LookSettings({storyKey, story, look, onChange, onReset}) {
   }
 
   async function copyCode() {
-    const code = `${storyKey}: ${look.platform} | ${look.theme} | ${look.wallpaper} | ${dimPct}`;
+    const code = `${storyKey}: ${look.platform} | ${look.theme} | ${look.wallpaper} | ${veil} | ${dimPct}`;
     try {
       await navigator.clipboard.writeText(code);
       setNote(`Kopyalandı ✓ Buraya yapıştır: ${code}`);
@@ -486,13 +478,20 @@ function LookSettings({storyKey, story, look, onChange, onReset}) {
           </button>
         ))}
       </div>
-      {look.wallpaper !== 'default' && (
+    </details>
+
+    {look.wallpaper !== 'default' && (
+      <div className="look-veil">
+        <div className="look-seg look-seg-sm" role="group" aria-label="Maske rengi">
+          <button type="button" className={veil === 'dark' ? 'active' : ''} onClick={() => onChange({...look, wallpaperVeil: 'dark'})}>Siyah maske</button>
+          <button type="button" className={veil === 'light' ? 'active' : ''} onClick={() => onChange({...look, wallpaperVeil: 'light'})}>Beyaz maske</button>
+        </div>
         <label className="look-dim">
-          <span>Okunabilirlik perdesi: %{dimPct}</span>
+          <span>Maske yoğunluğu: %{dimPct}</span>
           <input type="range" min="0" max="80" value={dimPct} onChange={e => onChange({...look, wallpaperDim: Number(e.target.value) / 100})}/>
         </label>
-      )}
-    </details>
+      </div>
+    )}
 
     <div className="look-actions">
       <button type="button" className="look-save" onClick={copyCode}>Ayar kodunu kopyala</button>
@@ -584,6 +583,7 @@ function App(){
     u.searchParams.set('theme',next.theme);
     u.searchParams.set('wp',next.wallpaper);
     if(next.wallpaperDim!=null) u.searchParams.set('dim',String(Math.round(next.wallpaperDim*100))); else u.searchParams.delete('dim');
+    if(next.wallpaperVeil) u.searchParams.set('veil',next.wallpaperVeil); else u.searchParams.delete('veil');
     window.history.replaceState(null,'',u);
   }
   function updateLook(next){

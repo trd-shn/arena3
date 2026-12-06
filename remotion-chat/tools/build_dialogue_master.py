@@ -116,6 +116,34 @@ def clean_clip(raw: np.ndarray, m: dict) -> np.ndarray:
     return clip * gain
 
 
+def ffmpeg_bin() -> str:
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    bundled = ROOT / "node_modules/@remotion/compositor-linux-x64-gnu/ffmpeg"
+    if bundled.exists():
+        return str(bundled)
+    raise RuntimeError("ffmpeg not found")
+
+
+def tempo_clip(clip: np.ndarray, speed: float, tmpdir: str, tag: str) -> np.ndarray:
+    if abs(speed - 1.0) < 1e-6:
+        return clip
+    src = Path(tmpdir) / f"{tag}-in.wav"
+    dst = Path(tmpdir) / f"{tag}-out.wav"
+    pcm = np.clip(np.round(clip * 32767.0), -32768, 32767).astype(np.int16)
+    with wave.open(str(src), "wb") as wf:
+        wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR)
+        wf.writeframes(pcm.tobytes())
+    subprocess.run(
+        [ffmpeg_bin(), "-nostdin", "-y", "-v", "error", "-i", str(src),
+         "-af", f"atempo={speed:.4f}", "-ar", str(SR), "-ac", "1", "-c:a", "pcm_s16le", str(dst)],
+        check=True,
+    )
+    with wave.open(str(dst), "rb") as wf:
+        return np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+
+
 def clock_label(sec: float, start_hhmm: str) -> str:
     hh, mm = map(int, start_hhmm.split(":"))
     total = hh * 3600 + mm * 60 + int(sec)
@@ -133,12 +161,14 @@ def main() -> None:
     voice_delay = story.get("voiceDelaySec", 0.20)
     default_gap = story.get("defaultGapSec", 0.38)
     start_clock = story.get("startClock", messages[0].get("time", "23:47"))
+    speed = float(story.get("speed", 1.0))
 
     with tempfile.TemporaryDirectory() as tmpdir:
         cleaned = []
         for m in messages:
             raw = decode_48k(ROOT / "public" / m["audio"], Path(tmpdir) / f"{m['id']}.wav")
             clip = clean_clip(raw, m)
+            clip = tempo_clip(clip, speed, tmpdir, m["id"])
             cleaned.append(clip)
             print(f"{m['id']} ({m['sender']}): {len(raw)/SR:.2f}s -> {len(clip)/SR:.2f}s (peak {np.max(np.abs(clip)):.2f})")
 
@@ -168,10 +198,10 @@ def main() -> None:
             m["time"] = clock_label(exact_bubble_sec, start_clock)
             end_sec = voice_sec + len(clip) / SR
             report.append((m["id"], m["sender"], frame, voice_sec, end_sec, m["time"]))
-            gap = m.get("gapAfterSec", default_gap) if i < len(messages) - 1 else 0.0
+            gap = (m.get("gapAfterSec", default_gap) / speed) if i < len(messages) - 1 else 0.0
             bubble_sec = end_sec + gap
 
-        duration_frames = math.ceil((report[-1][4] + tail) * fps)
+        duration_frames = math.ceil((report[-1][4] + tail / speed) * fps)
         total_samples = duration_frames * SR // fps
         master = master[:total_samples]
         peak = float(np.max(np.abs(master)))

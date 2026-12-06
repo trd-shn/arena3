@@ -2,8 +2,8 @@ import {canRenderMediaOnWeb, renderMediaOnWeb} from '@remotion/web-renderer';
 import {ChatVideo} from '../remotion-chat/src/video.jsx';
 
 export const EXPORT_QUALITIES = [
-  {id: '720p', label: '720p · Tam', scale: 1},
-  {id: '540p', label: '540p · Hızlı', scale: 0.75},
+  {id: '720p', label: '720p · Hızlı', scale: 1},
+  {id: '540p', label: '540p · En hızlı', scale: 0.75},
 ];
 
 export function fileNameFor(storyKey, story = null) {

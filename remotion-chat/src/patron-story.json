@@ -6,52 +6,52 @@
   "contactAvatar": "assets/default-avatar.jpg",
   "audioDir": "audio/patron",
   "fps": 30,
-  "leadInSec": 0.8,
-  "voiceDelaySec": 0.2,
+  "leadInSec": 0.04,
+  "voiceDelaySec": 0.06,
   "defaultGapSec": 0.38,
   "tailSec": 1.8,
   "startClock": "18:47",
-  "durationInFrames": 1547,
+  "durationInFrames": 1229,
   "messages": [
     {
       "id": "p01",
-      "startFrame": 24,
+      "startFrame": 1,
       "side": "out",
       "time": "18:47",
       "text": "Oğlum, bugün patronla resmen papaz oldum!",
       "sender": "Merto",
       "audio": "audio/patron/p01-merto.wav",
       "gapAfterSec": 0.38,
-      "voiceStartSec": 1.0,
-      "voiceDurationSec": 3.33
+      "voiceStartSec": 0.0933,
+      "voiceDurationSec": 2.7928
     },
     {
       "id": "p02",
-      "startFrame": 141,
+      "startFrame": 96,
       "side": "in",
       "time": "18:47",
       "text": "Hayırdır lan, yine maaşa mı zam istedin?",
       "sender": "Aga",
       "audio": "audio/patron/p02-aga.wav",
       "gapAfterSec": 0.36,
-      "voiceStartSec": 4.9,
-      "voiceDurationSec": 2.56
+      "voiceStartSec": 3.26,
+      "voiceDurationSec": 2.1411
     },
     {
       "id": "p03",
-      "startFrame": 235,
+      "startFrame": 171,
       "side": "out",
       "time": "18:47",
       "text": "Bana bağırdı, ben de masaya yumruğumu vurdum!",
       "sender": "Merto",
       "audio": "audio/patron/p03-merto.wav",
       "gapAfterSec": 0.62,
-      "voiceStartSec": 8.0333,
-      "voiceDurationSec": 2.58
+      "voiceStartSec": 5.76,
+      "voiceDurationSec": 2.1619
     },
     {
       "id": "p04",
-      "startFrame": 337,
+      "startFrame": 253,
       "side": "in",
       "time": "18:47",
       "text": "Vay be! Sonra ne yaptı peki?",
@@ -59,60 +59,60 @@
       "audio": "audio/patron/p04-aga.wav",
       "keepHesitation": true,
       "gapAfterSec": 0.36,
-      "voiceStartSec": 11.4333,
-      "voiceDurationSec": 2.56
+      "voiceStartSec": 8.4933,
+      "voiceDurationSec": 2.1493
     },
     {
       "id": "p05",
-      "startFrame": 431,
+      "startFrame": 328,
       "side": "out",
       "time": "18:47",
       "text": "Hiçbir şey yapamadı, öylece yüzüme baktı!",
       "sender": "Merto",
       "audio": "audio/patron/p05-merto.wav",
       "gapAfterSec": 0.36,
-      "voiceStartSec": 14.5667,
-      "voiceDurationSec": 2.3
+      "voiceStartSec": 10.9933,
+      "voiceDurationSec": 1.9255
     },
     {
       "id": "p06",
-      "startFrame": 517,
+      "startFrame": 397,
       "side": "in",
       "time": "18:47",
       "text": "Peki sonra sen ne yaptın?",
       "sender": "Aga",
       "audio": "audio/patron/p06-aga.wav",
       "gapAfterSec": 0.38,
-      "voiceStartSec": 17.4333,
-      "voiceDurationSec": 1.575
+      "voiceStartSec": 13.2933,
+      "voiceDurationSec": 1.3226
     },
     {
       "id": "p07",
-      "startFrame": 582,
+      "startFrame": 448,
       "side": "out",
       "time": "18:47",
       "text": "Ben de sinirlenip toplantıyı terk ettim!",
       "sender": "Merto",
       "audio": "audio/patron/p07-merto.wav",
       "gapAfterSec": 0.42,
-      "voiceStartSec": 19.6,
-      "voiceDurationSec": 2.11
+      "voiceStartSec": 14.9933,
+      "voiceDurationSec": 1.7672
     },
     {
       "id": "p08",
-      "startFrame": 664,
+      "startFrame": 513,
       "side": "in",
       "time": "18:47",
       "text": "Oğlum, sen toplantıdan nasıl çıkabildin?",
       "sender": "Aga",
       "audio": "audio/patron/p08-aga.wav",
       "gapAfterSec": 0.58,
-      "voiceStartSec": 22.3333,
-      "voiceDurationSec": 2.975
+      "voiceStartSec": 17.16,
+      "voiceDurationSec": 2.4795
     },
     {
       "id": "p09",
-      "startFrame": 777,
+      "startFrame": 604,
       "side": "out",
       "time": "18:47",
       "text": "Aslında toplantı bitmişti, herkes çıkıyordu.",
@@ -120,48 +120,48 @@
       "audio": "audio/patron/p09-merto.wav",
       "keepHesitation": true,
       "gapAfterSec": 0.62,
-      "voiceStartSec": 26.1,
-      "voiceDurationSec": 3.085
+      "voiceStartSec": 20.1933,
+      "voiceDurationSec": 2.5837
     },
     {
       "id": "p10",
-      "startFrame": 894,
+      "startFrame": 699,
       "side": "in",
       "time": "18:47",
       "text": "Senin devrim de mesai bitimine denk gelmiş!",
       "sender": "Aga",
       "audio": "audio/patron/p10-aga.wav",
       "gapAfterSec": 0.45,
-      "voiceStartSec": 30.0,
-      "voiceDurationSec": 2.925
+      "voiceStartSec": 23.36,
+      "voiceDurationSec": 2.4355
     },
     {
       "id": "p11",
-      "startFrame": 1001,
+      "startFrame": 785,
       "side": "out",
       "time": "18:47",
       "text": "Neyse kanka, artık beni işten çıkaramaz!",
       "sender": "Merto",
       "audio": "audio/patron/p11-merto.wav",
       "gapAfterSec": 0.36,
-      "voiceStartSec": 33.5667,
-      "voiceDurationSec": 2.515
+      "voiceStartSec": 26.2267,
+      "voiceDurationSec": 2.1074
     },
     {
       "id": "p12",
-      "startFrame": 1093,
+      "startFrame": 859,
       "side": "in",
       "time": "18:47",
       "text": "Nedenmiş o? Şirketin sahibi mi oldun?",
       "sender": "Aga",
       "audio": "audio/patron/p12-aga.wav",
       "gapAfterSec": 0.48,
-      "voiceStartSec": 36.6333,
-      "voiceDurationSec": 2.427
+      "voiceStartSec": 28.6933,
+      "voiceDurationSec": 2.0081
     },
     {
       "id": "p13",
-      "startFrame": 1186,
+      "startFrame": 933,
       "side": "out",
       "time": "18:47",
       "text": "Yok oğlum, çıkışımı vermişler zaten...",
@@ -169,12 +169,12 @@
       "audio": "audio/patron/p13-merto.wav",
       "keepHesitation": true,
       "gapAfterSec": 0.78,
-      "voiceStartSec": 39.7333,
-      "voiceDurationSec": 2.765
+      "voiceStartSec": 31.16,
+      "voiceDurationSec": 2.3123
     },
     {
       "id": "p14",
-      "startFrame": 1298,
+      "startFrame": 1024,
       "side": "in",
       "time": "18:47",
       "text": "O zaman patron değil, sen toplantıyı terk etmemişsin... İşsizliği erken kutlamışsın! 😂",
@@ -182,10 +182,11 @@
       "audio": "audio/patron/p14-aga.wav",
       "keepHesitation": true,
       "maxInternalPauseSec": 0.85,
-      "voiceStartSec": 43.4667,
-      "voiceDurationSec": 6.295
+      "voiceStartSec": 34.1933,
+      "voiceDurationSec": 5.2498
     }
   ],
   "masterAudio": "audio/patron/master.wav",
-  "masterAudioIncludesUi": true
+  "masterAudioIncludesUi": true,
+  "speed": 1.2
 }

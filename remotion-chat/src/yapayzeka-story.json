@@ -6,184 +6,184 @@
   "contactAvatar": "assets/default-avatar.jpg",
   "audioDir": "audio/yapayzeka",
   "fps": 30,
-  "leadInSec": 0.8,
-  "voiceDelaySec": 0.2,
+  "leadInSec": 0.04,
+  "voiceDelaySec": 0.06,
   "defaultGapSec": 0.38,
   "tailSec": 2.0,
   "startClock": "21:14",
-  "durationInFrames": 2311,
+  "durationInFrames": 1843,
   "messages": [
     {
       "id": "z01",
-      "startFrame": 24,
+      "startFrame": 1,
       "side": "out",
       "time": "21:14",
       "text": "Kanka, yapay zekâ benim sevgilimi benden iyi tanıyor!",
       "sender": "Merto",
       "audio": "audio/yapayzeka/z01-merto.wav",
       "gapAfterSec": 0.36,
-      "voiceStartSec": 1.0,
-      "voiceDurationSec": 3.62
+      "voiceStartSec": 0.0933,
+      "voiceDurationSec": 3.023
     },
     {
       "id": "z02",
-      "startFrame": 149,
+      "startFrame": 102,
       "side": "in",
       "time": "21:14",
       "text": "Oğlum, yapay zekâ senin sevgiline nereden ulaştı?",
       "sender": "Aga",
       "audio": "audio/yapayzeka/z02-aga.wav",
       "gapAfterSec": 0.36,
-      "voiceStartSec": 5.1667,
-      "voiceDurationSec": 3.477
+      "voiceStartSec": 3.46,
+      "voiceDurationSec": 2.9107
     },
     {
       "id": "z03",
-      "startFrame": 270,
+      "startFrame": 200,
       "side": "out",
       "time": "21:14",
       "text": "Fotoğrafını attım, karakterini analiz etmesini istedim!",
       "sender": "Merto",
       "audio": "audio/yapayzeka/z03-merto.wav",
       "gapAfterSec": 0.36,
-      "voiceStartSec": 9.2,
-      "voiceDurationSec": 3.27
+      "voiceStartSec": 6.7267,
+      "voiceDurationSec": 2.7328
     },
     {
       "id": "z04",
-      "startFrame": 385,
+      "startFrame": 293,
       "side": "in",
       "time": "21:14",
       "text": "Peki ne söyledi, çok mu kötü çıktı?",
       "sender": "Aga",
       "audio": "audio/yapayzeka/z04-aga.wav",
       "gapAfterSec": 0.36,
-      "voiceStartSec": 13.0333,
-      "voiceDurationSec": 1.98
+      "voiceStartSec": 9.8267,
+      "voiceDurationSec": 1.6646
     },
     {
       "id": "z05",
-      "startFrame": 461,
+      "startFrame": 354,
       "side": "out",
       "time": "21:14",
       "text": "Kadın benden duygusal olarak uzaklaşmış dedi!",
       "sender": "Merto",
       "audio": "audio/yapayzeka/z05-merto.wav",
       "gapAfterSec": 0.4,
-      "voiceStartSec": 15.5667,
-      "voiceDurationSec": 2.935
+      "voiceStartSec": 11.86,
+      "voiceDurationSec": 2.4549
     },
     {
       "id": "z06",
-      "startFrame": 567,
+      "startFrame": 439,
       "side": "in",
       "time": "21:14",
       "text": "Peki sen ne zamandır birlikte olduğunuzu söyledin?",
       "sender": "Aga",
       "audio": "audio/yapayzeka/z06-aga.wav",
       "gapAfterSec": 0.34,
-      "voiceStartSec": 19.1,
-      "voiceDurationSec": 2.765
+      "voiceStartSec": 14.6933,
+      "voiceDurationSec": 2.3121
     },
     {
       "id": "z07",
-      "startFrame": 666,
+      "startFrame": 519,
       "side": "out",
       "time": "21:14",
       "text": "Üç yıldır beraberiz, her şeyi anlattım!",
       "sender": "Merto",
       "audio": "audio/yapayzeka/z07-merto.wav",
       "gapAfterSec": 0.36,
-      "voiceStartSec": 22.4,
-      "voiceDurationSec": 2.655
+      "voiceStartSec": 17.36,
+      "voiceDurationSec": 2.2232
     },
     {
       "id": "z08",
-      "startFrame": 762,
+      "startFrame": 596,
       "side": "in",
       "time": "21:14",
       "text": "Peki yapay zekâ sana ne önerdi?",
       "sender": "Aga",
       "audio": "audio/yapayzeka/z08-aga.wav",
       "gapAfterSec": 0.36,
-      "voiceStartSec": 25.6,
-      "voiceDurationSec": 2.445
+      "voiceStartSec": 19.9267,
+      "voiceDurationSec": 2.0459
     },
     {
       "id": "z09",
-      "startFrame": 852,
+      "startFrame": 668,
       "side": "out",
       "time": "21:14",
       "text": "Biraz mesafe koy, kendi hayatına odaklan dedi!",
       "sender": "Merto",
       "audio": "audio/yapayzeka/z09-merto.wav",
       "gapAfterSec": 0.42,
-      "voiceStartSec": 28.6,
-      "voiceDurationSec": 2.955
+      "voiceStartSec": 22.3267,
+      "voiceDurationSec": 2.4744
     },
     {
       "id": "z10",
-      "startFrame": 959,
+      "startFrame": 755,
       "side": "in",
       "time": "21:14",
       "text": "Oğlum, makine bile senden sıkılmış olabilir!",
       "sender": "Aga",
       "audio": "audio/yapayzeka/z10-aga.wav",
       "gapAfterSec": 0.52,
-      "voiceStartSec": 32.1667,
-      "voiceDurationSec": 2.895
+      "voiceStartSec": 25.2267,
+      "voiceDurationSec": 2.4274
     },
     {
       "id": "z11",
-      "startFrame": 1067,
+      "startFrame": 843,
       "side": "out",
       "time": "21:14",
       "text": "Sen dalga geçme, ben şimdi ona bir daha sordum!",
       "sender": "Merto",
       "audio": "audio/yapayzeka/z11-merto.wav",
       "gapAfterSec": 0.34,
-      "voiceStartSec": 35.7667,
-      "voiceDurationSec": 2.69
+      "voiceStartSec": 28.16,
+      "voiceDurationSec": 2.2395
     },
     {
       "id": "z12",
-      "startFrame": 1164,
+      "startFrame": 920,
       "side": "in",
       "time": "21:14",
       "text": "Ne sordun lan, daha ne soracaksın?",
       "sender": "Aga",
       "audio": "audio/yapayzeka/z12-aga.wav",
       "gapAfterSec": 0.34,
-      "voiceStartSec": 39.0,
-      "voiceDurationSec": 2.24
+      "voiceStartSec": 30.7267,
+      "voiceDurationSec": 1.874
     },
     {
       "id": "z13",
-      "startFrame": 1247,
+      "startFrame": 987,
       "side": "out",
       "time": "21:14",
       "text": "Bana sevgilimin benden ne beklediğini sordum!",
       "sender": "Merto",
       "audio": "audio/yapayzeka/z13-merto.wav",
       "gapAfterSec": 0.36,
-      "voiceStartSec": 41.7667,
-      "voiceDurationSec": 2.925
+      "voiceStartSec": 32.96,
+      "voiceDurationSec": 2.4394
     },
     {
       "id": "z14",
-      "startFrame": 1352,
+      "startFrame": 1071,
       "side": "in",
       "time": "21:14",
       "text": "Peki, ne cevap verdi sana?",
       "sender": "Aga",
       "audio": "audio/yapayzeka/z14-aga.wav",
       "gapAfterSec": 0.4,
-      "voiceStartSec": 45.2667,
-      "voiceDurationSec": 1.72
+      "voiceStartSec": 35.76,
+      "voiceDurationSec": 1.4377
     },
     {
       "id": "z15",
-      "startFrame": 1422,
+      "startFrame": 1126,
       "side": "out",
       "time": "21:14",
       "text": "Daha az telefonla ilgilenmem gerekiyormuş...",
@@ -191,24 +191,24 @@
       "audio": "audio/yapayzeka/z15-merto.wav",
       "gapAfterSec": 0.5,
       "keepHesitation": true,
-      "voiceStartSec": 47.6,
-      "voiceDurationSec": 2.79
+      "voiceStartSec": 37.5933,
+      "voiceDurationSec": 2.3364
     },
     {
       "id": "z16",
-      "startFrame": 1527,
+      "startFrame": 1210,
       "side": "in",
       "time": "21:14",
       "text": "Kanka, sen kızla konuşurken de telefona mı bakıyorsun?",
       "sender": "Aga",
       "audio": "audio/yapayzeka/z16-aga.wav",
       "gapAfterSec": 0.4,
-      "voiceStartSec": 51.1,
-      "voiceDurationSec": 3.225
+      "voiceStartSec": 40.3933,
+      "voiceDurationSec": 2.6996
     },
     {
       "id": "z17",
-      "startFrame": 1642,
+      "startFrame": 1303,
       "side": "out",
       "time": "21:14",
       "text": "Biraz bakıyorum, sonuçta bildirimler geliyor...",
@@ -216,71 +216,72 @@
       "audio": "audio/yapayzeka/z17-merto.wav",
       "gapAfterSec": 0.44,
       "keepHesitation": true,
-      "voiceStartSec": 54.9333,
-      "voiceDurationSec": 2.78
+      "voiceStartSec": 43.4933,
+      "voiceDurationSec": 2.3315
     },
     {
       "id": "z18",
-      "startFrame": 1745,
+      "startFrame": 1386,
       "side": "in",
       "time": "21:14",
       "text": "Oğlum, yapay zekâ sevgilini değil, seni analiz etmiş!",
       "sender": "Aga",
       "audio": "audio/yapayzeka/z18-aga.wav",
       "gapAfterSec": 0.46,
-      "voiceStartSec": 58.3667,
-      "voiceDurationSec": 3.485
+      "voiceStartSec": 46.26,
+      "voiceDurationSec": 2.9155
     },
     {
       "id": "z19",
-      "startFrame": 1869,
+      "startFrame": 1487,
       "side": "out",
-      "time": "21:15",
+      "time": "21:14",
       "text": "Nasıl yani, ne demek istiyorsun?",
       "sender": "Merto",
       "audio": "audio/yapayzeka/z19-merto.wav",
       "gapAfterSec": 0.36,
-      "voiceStartSec": 62.5,
-      "voiceDurationSec": 2.17
+      "voiceStartSec": 49.6267,
+      "voiceDurationSec": 1.8233
     },
     {
       "id": "z20",
-      "startFrame": 1951,
+      "startFrame": 1552,
       "side": "in",
-      "time": "21:15",
+      "time": "21:14",
       "text": "Fotoğrafı yanlışlıkla kendi fotoğrafınla mı değiştirdin?",
       "sender": "Aga",
       "audio": "audio/yapayzeka/z20-aga.wav",
       "gapAfterSec": 0.4,
-      "voiceStartSec": 65.2333,
-      "voiceDurationSec": 2.78
+      "voiceStartSec": 51.7933,
+      "voiceDurationSec": 2.3243
     },
     {
       "id": "z21",
-      "startFrame": 2052,
+      "startFrame": 1634,
       "side": "out",
-      "time": "21:15",
+      "time": "21:14",
       "text": "LAN! BEN KENDİ FOTOĞRAFIMI GÖNDERMİŞİM! 💀",
       "sender": "Merto",
       "audio": "audio/yapayzeka/z21-merto.wav",
       "gapAfterSec": 0.85,
       "loud": true,
-      "voiceStartSec": 68.6,
-      "voiceDurationSec": 2.382
+      "voiceStartSec": 54.5267,
+      "voiceDurationSec": 1.9768
     },
     {
       "id": "z22",
-      "startFrame": 2155,
+      "startFrame": 1716,
       "side": "in",
-      "time": "21:15",
+      "time": "21:14",
       "text": "O zaman yapay zekâ değil, sevgilin bile haklı!",
       "sender": "Aga",
       "audio": "audio/yapayzeka/z22-aga.wav",
       "gapAfterSec": 0.0,
-      "voiceStartSec": 72.0333,
-      "voiceDurationSec": 2.99
+      "voiceStartSec": 57.26,
+      "voiceDurationSec": 2.5008
     }
   ],
   "masterAudio": "audio/yapayzeka/master.wav",
-  "masterAudioIncludesUi": true
+  "masterAudioIncludesUi": true,
+  "speed": 1.2
 }

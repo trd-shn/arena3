@@ -3,119 +3,122 @@
   "preset": "reels",
   "contactName": "Ali",
   "fps": 30,
-  "durationInFrames": 799,
+  "durationInFrames": 625,
   "messages": [
     {
       "id": "b01",
-      "startFrame": 24,
+      "startFrame": 1,
       "side": "in",
       "time": "23:47",
       "text": "Oğlum sana bir sır vereceğim. Kimseye söyleme.",
       "sender": "Ali",
       "mood": "Fısıldayarak",
-      "audio": "audio/banka/b01-ali.mp3",
-      "voiceStartSec": 1.0,
-      "voiceDurationSec": 2.999
+      "audio": "audio/banka/b01-ali.wav",
+      "voiceStartSec": 0.0933,
+      "voiceDurationSec": 2.5107
     },
     {
       "id": "b02",
-      "startFrame": 131,
+      "startFrame": 88,
       "side": "out",
       "time": "23:47",
       "text": "Söyle lan, ne oldu?",
       "sender": "Mert",
       "mood": "Meraklı",
-      "audio": "audio/banka/b02-mert.mp3",
-      "voiceStartSec": 4.5667,
-      "voiceDurationSec": 1.417
+      "audio": "audio/banka/b02-mert.wav",
+      "voiceStartSec": 2.9933,
+      "voiceDurationSec": 1.1914
     },
     {
       "id": "b03",
-      "startFrame": 190,
+      "startFrame": 135,
       "side": "in",
       "time": "23:47",
       "text": "Ben aslında çok zenginim.",
       "sender": "Ali",
       "mood": "Gizemli",
-      "audio": "audio/banka/b03-ali.mp3",
-      "voiceStartSec": 6.5333,
-      "voiceDurationSec": 1.985
+      "audio": "audio/banka/b03-ali.wav",
+      "voiceStartSec": 4.56,
+      "voiceDurationSec": 1.6639
     },
     {
       "id": "b04",
-      "startFrame": 263,
+      "startFrame": 196,
       "side": "out",
-      "time": "23:48",
+      "time": "23:47",
       "text": "NASIL YANİ? Ne kadar paran var?",
       "sender": "Mert",
       "mood": "Şokla",
-      "audio": "audio/banka/b04-mert.mp3",
-      "voiceStartSec": 8.9667,
-      "voiceDurationSec": 2.362
+      "audio": "audio/banka/b04-mert.wav",
+      "voiceStartSec": 6.5933,
+      "voiceDurationSec": 1.9718
     },
     {
       "id": "b05",
-      "startFrame": 351,
+      "startFrame": 266,
       "side": "in",
-      "time": "23:48",
+      "time": "23:47",
       "text": "Bunu açıklayamam. Ama bankalar benimle özel ilgileniyor.",
       "sender": "Ali",
       "mood": "Kendinden emin",
-      "audio": "audio/banka/b05-ali.mp3",
-      "voiceStartSec": 11.9,
-      "voiceDurationSec": 3.757
+      "audio": "audio/banka/b05-ali.wav",
+      "voiceStartSec": 8.9267,
+      "voiceDurationSec": 3.1329
     },
     {
       "id": "b06",
-      "startFrame": 481,
+      "startFrame": 371,
       "side": "out",
-      "time": "23:48",
+      "time": "23:47",
       "text": "Hangi bankalar?",
       "sender": "Mert",
       "mood": "Hayranlıkla",
-      "audio": "audio/banka/b06-mert.mp3",
-      "voiceStartSec": 16.2333,
-      "voiceDurationSec": 1.05
+      "audio": "audio/banka/b06-mert.wav",
+      "voiceStartSec": 12.4267,
+      "voiceDurationSec": 0.803
     },
     {
       "id": "b07",
-      "startFrame": 526,
+      "startFrame": 406,
       "side": "in",
-      "time": "23:48",
+      "time": "23:47",
       "text": "Hepsi.",
       "sender": "Ali",
       "mood": "Gururla",
-      "audio": "audio/banka/b07-ali.mp3",
-      "voiceStartSec": 17.7333,
-      "voiceDurationSec": 0.61
+      "audio": "audio/banka/b07-ali.wav",
+      "voiceStartSec": 13.5933,
+      "voiceDurationSec": 0.503
     },
     {
       "id": "b08",
-      "startFrame": 559,
+      "startFrame": 432,
       "side": "out",
-      "time": "23:49",
+      "time": "23:47",
       "text": "Oğlum sen milyoner misin?",
       "sender": "Mert",
       "mood": "Şaşkın",
-      "audio": "audio/banka/b08-mert.mp3",
-      "voiceStartSec": 18.8333,
-      "voiceDurationSec": 2.052
+      "audio": "audio/banka/b08-mert.wav",
+      "voiceStartSec": 14.46,
+      "voiceDurationSec": 1.7221
     },
     {
       "id": "b09",
-      "startFrame": 643,
+      "startFrame": 495,
       "side": "in",
-      "time": "23:49",
+      "time": "23:47",
       "text": "Yok... Hepsine borcum var. Sürekli arıyorlar.",
       "sender": "Ali",
       "mood": "Mahcup",
-      "audio": "audio/banka/b09-ali.mp3",
-      "voiceStartSec": 21.6333,
-      "voiceDurationSec": 3.595
+      "audio": "audio/banka/b09-ali.wav",
+      "voiceStartSec": 16.56,
+      "voiceDurationSec": 3.0023
     }
   ],
-  "masterAudio": "audio/banka/banka-master.wav",
+  "masterAudio": "audio/banka/master.wav",
   "masterAudioIncludesUi": true,
   "audioDir": "audio/banka",
-  "outFile": "banka-sirri.mp4"
+  "outFile": "banka-sirri.mp4",
+  "speed": 1.2,
+  "leadInSec": 0.04,
+  "voiceDelaySec": 0.06
 }

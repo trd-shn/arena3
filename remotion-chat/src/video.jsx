@@ -82,7 +82,7 @@ function renderRichText(text) {
   return text.split(EMOJI_RE).map((part,i)=>part.length>0&&part.codePointAt(0)>0x2500&&!['◈','↗'].includes(part)?<EmojiImg key={i} token={part}/>:part);
 }
 
-function Bubble({message,frame,preset,skin,isLastOut,avatarSrc}) {
+function Bubble({outMetaInk,message,frame,preset,skin,isLastOut,avatarSrc}) {
   const {fps}=useVideoConfig();
   const age=Math.max(0,frame-message.startFrame);
   const arrival=spring({frame:age,fps,config:{damping:19,stiffness:215,mass:.55}});
@@ -98,7 +98,7 @@ function Bubble({message,frame,preset,skin,isLastOut,avatarSrc}) {
       <div style={{fontSize:preset.fontSize,lineHeight:Number((preset.lineHeightPx/preset.fontSize).toFixed(3)),fontWeight:400,letterSpacing:skin.metaLayout==='inside'?'-.38px':'-.2px',overflowWrap:'break-word'}}>{renderRichText(message.text)}</div>
       {skin.metaLayout==='inside'&&<div style={{height:22,display:'flex',alignItems:'end',justifyContent:'flex-end',gap:5,color:outgoing?skin.outMetaInk:skin.metaInk,marginTop:3,fontSize:16,fontWeight:400,lineHeight:1}}><span>{message.time}</span>{outgoing&&<CheckMarks delivered={age>=TEMPLATE.deliveredAfterFrames} read={age>=TEMPLATE.readAfterFrames} skin={skin}/>}</div>}
     </div>
-    {skin.metaLayout==='below'&&outgoing&&isLastOut&&<div style={{height:18,marginTop:3,textAlign:'right',fontSize:13,fontWeight:500,color:skin.outMetaInk,opacity:showSeen?1:0,lineHeight:'15px'}}>{showSeen?`Görüldü ${message.time}`:''}</div>}
+    {skin.metaLayout==='below'&&outgoing&&isLastOut&&<div style={{height:18,marginTop:3,textAlign:'right',fontSize:13,fontWeight:500,color:outMetaInk||skin.outMetaInk,opacity:showSeen?1:0,lineHeight:'15px'}}>{showSeen?`Görüldü ${message.time}`:''}</div>}
   </div>;
 }
 
@@ -194,7 +194,7 @@ function resolveWallpaper(wallpaper,skin) {
   return skin.defaultWallpaper?{src:staticFile(skin.defaultWallpaper),tile:true}:null;
 }
 
-function Thread({frame,visible,typing,preset,next,skin,wallpaper,wallpaperDim,isDark,avatarSrc}) {
+function Thread({frame,visible,typing,preset,next,skin,wallpaper,wallpaperDim,wallpaperVeil,avatarSrc}) {
   const {fps}=useVideoConfig();
   const gap=TEMPLATE.gap;
   const showEncryption=skin.encryption&&visible.length<4;
@@ -224,13 +224,13 @@ function Thread({frame,visible,typing,preset,next,skin,wallpaper,wallpaperDim,is
   }
 
   const topFade=wp&&!wp.tile
-    ? `linear-gradient(${isDark?'rgba(0,0,0,.55)':'rgba(255,255,255,.55)'} 0%, ${isDark?'rgba(0,0,0,0)':'rgba(255,255,255,0)'})`
+    ? `linear-gradient(${wallpaperVeil==='light'?'rgba(255,255,255,.55)':'rgba(0,0,0,.55)'} 0%, ${wallpaperVeil==='light'?'rgba(255,255,255,0)':'rgba(0,0,0,0)'})`
     : skin.topFade;
 
   return <div style={{position:'absolute',top:preset.topChrome,bottom:preset.bottomChrome,left:0,right:0,overflow:'hidden',background:skin.paper,backgroundImage:wp?.tile?`url("${wp.src}")`:undefined,backgroundSize:wp?.tile?skin.wallpaperTile:undefined}}>
     {wp&&!wp.tile&&<>
       <Img src={wp.src} style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'}}/>
-      {wallpaperDim>0&&<div style={{position:'absolute',inset:0,background:isDark?`rgba(0,0,0,${wallpaperDim})`:`rgba(255,255,255,${wallpaperDim})`}}/>}
+      {wallpaperDim>0&&<div style={{position:'absolute',inset:0,background:wallpaperVeil==='light'?`rgba(255,255,255,${wallpaperDim})`:`rgba(0,0,0,${wallpaperDim})`}}/>}
     </>}
     <div style={{position:'absolute',top:20,left:0,right:0,display:'flex',flexDirection:'column',alignItems:'center',gap:15,zIndex:4,pointerEvents:'none'}}>
       <div style={{padding:'8px 18px',background:skin.pillBg,color:skin.pillInk,fontSize:17,fontWeight:600,letterSpacing:'.02em',borderRadius:10,boxShadow:skin.pillShadow}}>{skin.todayText}</div>
@@ -238,7 +238,7 @@ function Thread({frame,visible,typing,preset,next,skin,wallpaper,wallpaperDim,is
     </div>
     <div style={{position:'absolute',left:0,right:0,top:clipTop,height:viewportH,overflow:'hidden',padding:`0 ${preset.paddingRight}px 0 ${preset.paddingLeft}px`,zIndex:2}}>
       <div style={{height:'100%',display:'flex',flexDirection:'column',justifyContent:'flex-end',gap,transform:shiftY?`translateY(${shiftY}px)`:undefined}}>
-        {visible.map((m,i)=><Bubble key={m.id} message={m} frame={frame} preset={preset} skin={skin} isLastOut={i===lastOut} avatarSrc={avatarSrc}/>)}
+        {visible.map((m,i)=><Bubble outMetaInk={wp&&!wp.tile?(wallpaperVeil==='light'?'#4b5563':'#d1d5db'):skin.outMetaInk} key={m.id} message={m} frame={frame} preset={preset} skin={skin} isLastOut={i===lastOut} avatarSrc={avatarSrc}/>)}
         {typing&&<TypingBubble frame={frame} skin={skin}/>}
       </div>
     </div>
@@ -263,7 +263,7 @@ function SafeGuides({preset}) {
   </div>;
 }
 
-export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,uiSounds=true,contactName='Ali',showSafeGuides=false,useMediaAudio=false,platform:platformProp,theme:themeProp,wallpaper:wallpaperProp,wallpaperDim:dimProp})=>{
+export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,uiSounds=true,contactName='Ali',showSafeGuides=false,useMediaAudio=false,platform:platformProp,theme:themeProp,wallpaper:wallpaperProp,wallpaperDim:dimProp,wallpaperVeil:veilProp,muteAudio=false})=>{
   const UniversalAudio=useMediaAudio?MediaAudio:Audio;
   const frame=useCurrentFrame();
   const messages=storyData.messages;
@@ -274,6 +274,7 @@ export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,ui
   const skin=getSkin(platform,theme);
   const wallpaper=wallpaperProp??storyData.wallpaper??'default';
   const wallpaperDim=Math.max(0,Math.min(0.85,dimProp??storyData.wallpaperDim??(theme==='dark'?0.55:skin.defaultDim)));
+  const wallpaperVeil=veilProp??storyData.wallpaperVeil??(theme==='dark'?'dark':'light');
   const visible=messages.filter(m=>frame>=m.startFrame);
   const next=messages.find(m=>frame<m.startFrame);
   const typing=Boolean(next?.side==='in'&&next.startFrame-frame<=TEMPLATE.typingLeadFrames);
@@ -286,11 +287,11 @@ export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,ui
   return <AbsoluteFill style={{background:skin.paper,fontFamily:skin.fontFamily,overflow:'hidden'}}>
     <StatusBar time={currentTime} hasNotification={recentIncoming} skin={skin}/>
     <ChatHeader typing={typing} contactName={activeName} avatarSrc={activeAvatar} skin={skin}/>
-    <Thread frame={frame} visible={visible} typing={typing} preset={preset} next={next} skin={skin} wallpaper={wallpaper} wallpaperDim={wallpaperDim} isDark={theme==='dark'} avatarSrc={activeAvatar}/>
+    <Thread frame={frame} visible={visible} typing={typing} preset={preset} next={next} skin={skin} wallpaper={wallpaper} wallpaperDim={wallpaperDim} wallpaperVeil={wallpaperVeil} avatarSrc={activeAvatar}/>
     {showSafeGuides&&<SafeGuides preset={preset}/>}
     <Composer next={next} frame={frame} skin={skin}/>
     <div style={{height:26,position:'absolute',bottom:0,left:0,right:0,display:'grid',placeItems:'center',background:skin.homeBg,zIndex:5}}><div style={{width:112,height:5,borderRadius:10,background:skin.homeBar}}/></div>
-    {masterSrc&&<UniversalAudio src={staticFile(masterSrc)} />}
+    {masterSrc&&!muteAudio&&<UniversalAudio src={staticFile(masterSrc)} />}
     {uiSounds&&!storyData.masterAudioIncludesUi&&messages.map(m=><Sequence key={`sound-${m.id}`} from={m.startFrame} durationInFrames={14}><UniversalAudio src={staticFile(m.side==='out'?'audio/soft-send.wav':'audio/soft-receive.wav')} volume={m.side==='out' ? 0.15 : 0.17}/></Sequence>)}
   </AbsoluteFill>;
 };

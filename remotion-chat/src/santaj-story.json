@@ -5,98 +5,98 @@
   "contactAvatar": null,
   "audioDir": "audio/santaj",
   "fps": 30,
-  "leadInSec": 0.8,
-  "voiceDelaySec": 0.2,
+  "leadInSec": 0.04,
+  "voiceDelaySec": 0.06,
   "defaultGapSec": 0.38,
   "tailSec": 1.8,
   "startClock": "01:12",
-  "durationInFrames": 2641,
+  "durationInFrames": 2150,
   "messages": [
     {
       "id": "s01",
-      "startFrame": 24,
+      "startFrame": 1,
       "side": "in",
       "time": "01:12",
       "text": "Dün gece o otelden çıkarken çekilmiş 12 tane fotoğrafın var elimde. 100 bin lira atmazsan 10 dakika içinde karına gider.",
       "sender": "Bilinmeyen",
       "mood": "Kısık, tehditkâr ve soğukkanlı",
-      "audio": "audio/santaj/s01-santajci.mp3",
-      "voiceStartSec": 1.0,
-      "voiceDurationSec": 8.227
+      "audio": "audio/santaj/s01-santajci.wav",
+      "voiceStartSec": 0.0933,
+      "voiceDurationSec": 6.8545
     },
     {
       "id": "s02",
-      "startFrame": 288,
+      "startFrame": 218,
       "side": "out",
       "time": "01:12",
       "text": "Fotoğraflar net mi peki? Otelin önü biraz karanlıktı, yüzüm tam çıkmış mı?",
       "sender": "Tarık",
       "mood": "Rahat ve meraklı",
-      "audio": "audio/santaj/s02-tarik.mp3",
+      "audio": "audio/santaj/s02-tarik.wav",
       "gapAfterSec": 0.42,
-      "voiceStartSec": 9.8,
-      "voiceDurationSec": 5.169
+      "voiceStartSec": 7.3267,
+      "voiceDurationSec": 4.3088
     },
     {
       "id": "s03",
-      "startFrame": 462,
+      "startFrame": 360,
       "side": "in",
       "time": "01:12",
       "text": "Dalga mı geçiyorsun lan? Kabak gibi ortadasın, kolundaki sarışınla sarmaş dolaş yürüyorsun!",
       "sender": "Bilinmeyen",
       "mood": "Şaşırmış ama sert",
-      "audio": "audio/santaj/s03-santajci.mp3",
-      "voiceStartSec": 15.6,
-      "voiceDurationSec": 6.065
+      "audio": "audio/santaj/s03-santajci.wav",
+      "voiceStartSec": 12.06,
+      "voiceDurationSec": 5.05
     },
     {
       "id": "s04",
-      "startFrame": 661,
+      "startFrame": 523,
       "side": "out",
       "time": "01:12",
       "text": "Süper! Bak sana bir teklifim var. 100 bin vermem ama o fotoğrafları hem karıma hem de kayınvalideme atarsan sana 5 bin lira ateşlerim.",
       "sender": "Tarık",
       "mood": "Heyecanlı, iş bitirici",
-      "audio": "audio/santaj/s04-tarik.mp3",
+      "audio": "audio/santaj/s04-tarik.wav",
       "gapAfterSec": 2.0,
-      "voiceStartSec": 22.2333,
-      "voiceDurationSec": 10.053
+      "voiceStartSec": 17.4933,
+      "voiceDurationSec": 8.3662
     },
     {
       "id": "s05",
-      "startFrame": 1029,
+      "startFrame": 826,
       "side": "in",
       "time": "01:12",
       "text": "Oğlum sen kafayı mı yedin? Karın seni boşar diyorum, donuna kadar alır!",
       "sender": "Bilinmeyen",
       "mood": "2 sn sessizlik sonrası, kafası karışmış",
-      "audio": "audio/santaj/s05-santajci.mp3",
+      "audio": "audio/santaj/s05-santajci.wav",
       "gapAfterSec": 0.42,
-      "voiceStartSec": 34.5,
-      "voiceDurationSec": 4.782
+      "voiceStartSec": 27.5933,
+      "voiceDurationSec": 3.9946
     },
     {
       "id": "s06",
-      "startFrame": 1191,
+      "startFrame": 958,
       "side": "out",
       "time": "01:12",
       "text": "Kardeşim 2 yıldır boşanmaya çalışıyorum, kadın \"seni çok seviyorum\" diye gitmiyor. Kendi gözüyle aldattığımı görmezse kurtulamayacağım. Gözünü seveyim at, valla duacın olurum.",
       "sender": "Tarık",
       "mood": "İç çekerek, bıkkın ve samimi",
-      "audio": "audio/santaj/s06-tarik.mp3",
+      "audio": "audio/santaj/s06-tarik.wav",
       "gapAfterSec": 0.55,
-      "voiceStartSec": 39.9,
-      "voiceDurationSec": 10.834
+      "voiceStartSec": 31.9933,
+      "voiceDurationSec": 9.0414
     },
     {
       "id": "s07",
-      "startFrame": 1539,
+      "startFrame": 1245,
       "side": "in",
       "time": "01:12",
       "text": "ULAN ŞEREFSİZ TARIK! BENİM, SEDA! Tuttuğum dedektifin telefonundan yazdım, sonunda rezilliğini kendi ağzınla itiraf ettin!",
       "sender": "Seda",
       "mood": "Kadın sesiyle öfkeyle bağırarak",
-      "audio": "audio/santaj/s07-seda.mp3",
+      "audio": "audio/santaj/s07-seda.wav",
       "loud": true,
       "targetRms": 0.105,
       "revealContact": {
@@ -104,51 +104,52 @@
         "avatar": "assets/seda-avatar.jpg"
       },
       "gapAfterSec": 0.6,
-      "voiceStartSec": 51.5,
-      "voiceDurationSec": 9.496
+      "voiceStartSec": 41.56,
+      "voiceDurationSec": 7.9176
     },
     {
       "id": "s08",
-      "startFrame": 1848,
+      "startFrame": 1499,
       "side": "out",
-      "time": "01:13",
+      "time": "01:12",
       "text": "Biliyorum canım. Dedektife ortak kartımızdan ödeme yapmışsın, harcama bildirimi direkt bana düştü.",
       "sender": "Tarık",
       "mood": "Soğukkanlı, hafif gülümseyerek",
-      "audio": "audio/santaj/s08-tarik.mp3",
+      "audio": "audio/santaj/s08-tarik.wav",
       "gapAfterSec": 1.1,
-      "voiceStartSec": 61.8,
-      "voiceDurationSec": 6.35
+      "voiceStartSec": 50.0267,
+      "voiceDurationSec": 5.2897
     },
     {
       "id": "s09",
-      "startFrame": 2078,
+      "startFrame": 1687,
       "side": "in",
-      "time": "01:13",
+      "time": "01:12",
       "text": "Ne?.. Peki kolundaki o sarışın sürtük kimdi o zaman?!",
       "sender": "Seda",
       "mood": "Donup kaldıktan sonra şok ve öfke",
-      "audio": "audio/santaj/s09-seda.mp3",
+      "audio": "audio/santaj/s09-seda.wav",
       "keepHesitation": true,
       "gapAfterSec": 0.5,
-      "voiceStartSec": 69.4667,
-      "voiceDurationSec": 3.017
+      "voiceStartSec": 56.2933,
+      "voiceDurationSec": 2.5181
     },
     {
       "id": "s10",
-      "startFrame": 2190,
+      "startFrame": 1777,
       "side": "out",
-      "time": "01:13",
+      "time": "01:12",
       "text": "Bizim kapıcı Haydar abi... İki bin lira verdim, sarı peruk takıp otelden koluma girdi. Şimdi hem benden kurtuluyorsun hem de aldatılmamış oluyorsun, kazan-kazan. Akşam eşyalarımı alırım, öptüm!",
       "sender": "Tarık",
       "mood": "Kahkahalı, rahat ve muzip",
-      "audio": "audio/santaj/s10-tarik.mp3",
+      "audio": "audio/santaj/s10-tarik.wav",
       "keepHesitation": true,
-      "voiceStartSec": 73.2,
-      "voiceDurationSec": 13.019
+      "voiceStartSec": 59.2933,
+      "voiceDurationSec": 10.8547
     }
   ],
   "masterAudio": "audio/santaj/master.wav",
   "masterAudioIncludesUi": true,
-  "outFile": "santajciya-ters-kose.mp4"
+  "outFile": "santajciya-ters-kose.mp4",
+  "speed": 1.2
 }

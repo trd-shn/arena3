@@ -24,7 +24,7 @@ export const TEMPLATE = {
   gap: 10,
   deliveredAfterFrames: 13,
   readAfterFrames: 39,
-  typingLeadFrames: 30,
+  typingLeadFrames: 20,
   composeLeadFrames: 30,
   maxVisibleBubbles: 50, // no artificial bubble cap; thread scrolls under BUGÜN
 };
